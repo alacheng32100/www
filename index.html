@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>冲浪习惯小调查 🌊</title>
+<style>
+  :root {
+    --coral: #FF6B6B;
+    --peach: #FFA07A;
+    --mint: #4ECDC4;
+    --sky: #6CB4F5;
+    --sun: #FFD93D;
+    --lavender: #9B87F5;
+    --rose: #F472B6;
+    --lime: #84CC16;
+    --bg: #FFF9F5;
+    --card: #FFFFFF;
+    --text: #2D3436;
+    --sub: #636E72;
+    --border: #EEE;
+    --shadow: 0 4px 24px rgba(0,0,0,0.06);
+    --radius: 18px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    background: linear-gradient(135deg, #FFF9F5 0%, #F0F7FF 30%, #FFF5F5 60%, #F5FFF5 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* 顶部装饰 */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; right: -150px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(255,107,107,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -200px; left: -150px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(78,205,196,0.10) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 头部 */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .header .emoji {
+    font-size: 52px;
+    display: block;
+    margin-bottom: 8px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--coral), var(--peach), var(--lavender));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+  .header .subtitle {
+    font-size: 14px;
+    color: var(--sub);
+    font-weight: 400;
+  }
+
+  /* 进度条 */
+  .progress-wrap {
+    background: var(--card);
+    border-radius: 40px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .progress-bar-outer {
+    flex: 1;
+    height: 8px;
+    background: #F0F0F0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--coral), var(--peach), var(--lavender));
+    border-radius: 10px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+  .progress-text {
+    font-size: 13px;
+    color: var(--sub);
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  /* 题目卡片 */
+  .question-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: all 0.3s ease;
+  }
+  .question-card.active {
+    border-color: var(--coral);
+    box-shadow: 0 4px 28px rgba(255,107,107,0.10);
+  }
+  .q-num {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--coral), var(--peach));
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .q-text {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+  .q-required {
+    color: var(--coral);
+    font-size: 14px;
+    margin-left: 2px;
+  }
+
+  /* 选项 */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex;
+    align-items: center;
+    padding: 14px 18px;
+    border: 2px solid #F0F0F0;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 15px;
+    color: var(--text);
+    background: #FAFAFA;
+    user-select: none;
+  }
+  .option:hover {
+    border-color: var(--peach);
+    background: #FFF5F2;
+    transform: translateX(3px);
+  }
+  .option.selected {
+    border-color: var(--coral);
+    background: #FFF0ED;
+  }
+  .option.multi-selected {
+    border-color: var(--mint);
+    background: #F0FFFD;
+  }
+  .option .radio-dot {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    border: 2px solid #D0D0D0;
+    margin-right: 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .option.selected .radio-dot {
+    border-color: var(--coral);
+    background: var(--coral);
+  }
+  .option.selected .radio-dot::after {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .option .check-box {
+    width: 20px; height: 20px;
+    border-radius: 6px;
+    border: 2px solid #D0D0D0;
+    margin-right: 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 12px;
+    color: transparent;
+  }
+  .option.multi-selected .check-box {
+    border-color: var(--mint);
+    background: var(--mint);
+    color: #fff;
+  }
+
+  /* 文本输入 */
+  .text-input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid #F0F0F0;
+    border-radius: 14px;
+    font-size: 15px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 100px;
+    transition: border-color 0.2s;
+    background: #FAFAFA;
+    outline: none;
+    color: var(--text);
+  }
+  .text-input:focus {
+    border-color: var(--sky);
+    background: #fff;
+  }
+  .text-input::placeholder { color: #C0C0C0; }
+
+  /* 按钮 */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .btn {
+    flex: 1;
+    padding: 14px 24px;
+    border-radius: 30px;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    font-family: inherit;
+  }
+  .btn-prev {
+    background: #F0F0F0;
+    color: var(--sub);
+  }
+  .btn-prev:hover { background: #E0E0E0; }
+  .btn-next {
+    background: linear-gradient(135deg, var(--coral), var(--peach));
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(255,107,107,0.25);
+  }
+  .btn-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(255,107,107,0.35);
+  }
+  .btn-submit {
+    flex: 2;
+    background: linear-gradient(135deg, var(--mint), var(--sky));
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(78,205,196,0.25);
+  }
+  .btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(78,205,196,0.35);
+  }
+
+  /* 结果页 */
+  .result-section {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .result-section h3 {
+    font-size: 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bar-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .bar-label {
+    width: 100px;
+    text-align: right;
+    flex-shrink: 0;
+    color: var(--sub);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bar-track {
+    flex: 1;
+    height: 22px;
+    background: #F5F5F5;
+    border-radius: 11px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 11px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    font-size: 11px;
+    color: #fff;
+    font-weight: 600;
+    min-width: fit-content;
+  }
+  .bar-fill.c1 { background: var(--coral); }
+  .bar-fill.c2 { background: var(--peach); }
+  .bar-fill.c3 { background: var(--mint); }
+  .bar-fill.c4 { background: var(--sky); }
+  .bar-fill.c5 { background: var(--lavender); }
+  .bar-fill.c6 { background: var(--rose); }
+  .bar-fill.c7 { background: var(--lime); }
+  .bar-fill.c8 { background: #F59E0B; }
+
+  .summary-box {
+    background: linear-gradient(135deg, #FFF5F2, #F0FFFD, #F5F0FF);
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 20px;
+    line-height: 1.8;
+  }
+  .summary-box p {
+    margin-bottom: 10px;
+    font-size: 15px;
+  }
+  .summary-box .highlight {
+    color: var(--coral);
+    font-weight: 700;
+  }
+  .summary-box .highlight2 {
+    color: var(--mint);
+    font-weight: 700;
+  }
+  .tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 3px;
+  }
+  .tag-hot { background: #FFE0E0; color: #E53E3E; }
+  .tag-calm { background: #E0F5F2; color: #2B8C7D; }
+  .tag-warn { background: #FFF3E0; color: #E67E22; }
+  .tag-info { background: #E0EEFF; color: #3182CE; }
+
+  /* 评价 */
+  .score-circle {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .score-good { background: linear-gradient(135deg, var(--mint), var(--sky)); }
+  .score-mid { background: linear-gradient(135deg, var(--sun), var(--peach)); }
+  .score-bad { background: linear-gradient(135deg, var(--coral), var(--rose)); }
+
+  /* 响应式 */
+  @media (max-width: 480px) {
+    .container { padding: 20px 12px 40px; }
+    .question-card { padding: 24px 18px; }
+    .header h1 { font-size: 24px; }
+    .bar-label { width: 70px; font-size: 11px; }
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 头部 -->
+  <div class="header">
+    <span class="emoji">🏄</span>
+    <h1>冲浪习惯小调查</h1>
+    <p class="subtitle">看看你的数字生活是什么模样</p>
+  </div>
+
+  <!-- 进度条 -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progressBar" style="width:0%"></div>
+    </div>
+    <span class="progress-text" id="progressText">0/20</span>
+  </div>
+
+  <!-- 问卷区域 -->
+  <div id="surveyArea"></div>
+
+  <!-- 结果区域 -->
+  <div id="resultArea" class="hidden"></div>
+</div>
+
+<script>
+(function() {
+
+  const TOTAL = 20;
+  let currentIdx = 0;
+  let answers = {};
+
+  // ========== 问题列表 ==========
+  const questions = [
+    // 1-5: 基本信息
+    { id:'q1',  text:'你的年龄段是？',                    type:'single', options:['18岁以下','18~25岁','26~35岁','36~50岁','50岁以上'], required:true },
+    { id:'q2',  text:'你目前的身份是？',                    type:'single', options:['学生','上班族','自由职业','创业者','其他'], required:true },
+    { id:'q3',  text:'你每天大概花多长时间刷手机？',         type:'single', options:['1小时以内','1~3小时','3~6小时','6~10小时','几乎醒着都在刷'], required:true },
+    { id:'q4',  text:'你一般在什么时候刷手机最多？',         type:'single', options:['起床后','通勤路上','午休时间','晚上睡前','随时随地'], required:true },
+    { id:'q5',  text:'你用得最多的App类型是？',             type:'single', options:['社交聊天','短视频','游戏','购物','学习工具'], required:true },
+
+    // 6-10: 社交与内容
+    { id:'q6',  text:'你常用的社交平台有哪些？',             type:'multi',  options:['微信','QQ','微博','抖音','小红书','B站','豆瓣','其他'], required:true },
+    { id:'q7',  text:'刷到感兴趣的内容，你更倾向于？',        type:'single', options:['默默看完划走','点赞收藏','评论互动','转发给朋友','自己也想发一条'], required:true },
+    { id:'q8',  text:'你对"热搜/热榜"的态度是？',            type:'single', options:['每条必看，怕错过','偶尔看看，了解热点','不太关心','觉得都是炒作，主动避开'], required:true },
+    { id:'q9',  text:'你会因为网上的推荐而消费吗？',          type:'single', options:['经常，很容易被种草','偶尔，确实需要才买','很少，只看不买','从不，不信推荐'], required:true },
+    { id:'q10', text:'看到朋友发的精彩生活动态，你通常会？',   type:'single', options:['真心点赞，替ta开心','默默比较，有点焦虑','无所谓，各过各的','关掉手机，回归现实'], required:true },
+
+    // 11-15: 互联网影响
+    { id:'q11', text:'你觉得上网对你的专注力有什么影响？',     type:'single', options:['帮助很大，获取信息更快','还行，有利有弊','明显下降，容易分心','严重受损，无法深度思考'], required:true },
+    { id:'q12', text:'睡前最后一件事是看手机吗？',            type:'single', options:['是的，不刷睡不着','经常是','偶尔是','不是，我能放下手机'], required:true },
+    { id:'q13', text:'你对个人信息隐私的态度是？',            type:'single', options:['很在意，会主动保护','知道重要但懒得管','觉得无所谓','反正数据早就泄露了'], required:true },
+    { id:'q14', text:'你尝试过"数字戒断"吗？（比如一整天不看手机）', type:'single', options:['试过，坚持下来了','试过，但失败了','想过但没行动','从没想过'], required:true },
+    { id:'q15', text:'网上遇到不同观点时，你一般怎么做？',     type:'single', options:['理性讨论，求同存异','看看就好，不参与','直接划走','忍不住要怼回去'], required:true },
+
+    // 16-20: 自我认知与总结
+    { id:'q16', text:'你觉得自己的线上形象和真实的你一致吗？', type:'single', options:['完全一致','大体一致，略有修饰','差距挺大','完全两个人'], required:true },
+    { id:'q17', text:'如果断网一周，你会感觉？',              type:'single', options:['崩溃，活不下去','很不适应但能忍','正好休息一下','太好了，求之不得'], required:true },
+    { id:'q18', text:'你对自己目前的上网习惯满意吗？',        type:'single', options:['非常满意','基本满意','不太满意，想改','很不满意但改不了'], required:true },
+    { id:'q19', text:'你平均多久在网上学到过一个有用的新东西？', type:'single', options:['每天都有','每周几次','偶尔才有','几乎没有'], required:true },
+    { id:'q20', text:'关于你的数字生活，还有什么想说的？（选填）', type:'text', required:false }
+  ];
+
+  // ========== 渲染 ==========
+  function renderQuestion(idx) {
+    if (idx < 0) idx = 0;
+    if (idx >= TOTAL) { showResult(); return; }
+
+    currentIdx = idx;
+    const q = questions[idx];
+    const prevAnswer = answers[q.id];
+
+    let html = '';
+    html += `<div class="question-card active">`;
+    html += `<span class="q-num">第 ${idx+1} 题 / 共 ${TOTAL} 题</span>`;
+    html += `<div class="q-text">${q.text}${q.required ? '<span class="q-required">*</span>' : ''}</div>`;
+
+    if (q.type === 'text') {
+      html += `<textarea class="text-input" id="textInput" placeholder="写下你的想法...">${prevAnswer || ''}</textarea>`;
+    } else if (q.type === 'single') {
+      html += `<div class="options">`;
+      q.options.forEach((opt, i) => {
+        const sel = prevAnswer === opt ? ' selected' : '';
+        html += `<div class="option${sel}" data-value="${escapeHtml(opt)}" data-idx="${i}">`;
+        html += `<span class="radio-dot"></span>${opt}</div>`;
+      });
+      html += `</div>`;
+    } else if (q.type === 'multi') {
+      const selectedSet = new Set(Array.isArray(prevAnswer) ? prevAnswer : []);
+      html += `<div class="options">`;
+      q.options.forEach((opt, i) => {
+        const sel = selectedSet.has(opt) ? ' multi-selected' : '';
+        html += `<div class="option${sel}" data-value="${escapeHtml(opt)}" data-idx="${i}">`;
+        html += `<span class="check-box">✓</span>${opt}</div>`;
+      });
+      html += `</div>`;
+    }
+
+    html += `</div>`;
+
+    // 按钮
+    html += `<div class="btn-row">`;
+    if (idx > 0) {
+      html += `<button class="btn btn-prev" onclick="window._prev()">← 上一题</button>`;
+    }
+    if (idx < TOTAL - 1) {
+      html += `<button class="btn btn-next" onclick="window._next()">下一题 →</button>`;
+    } else {
+      html += `<button class="btn btn-submit" onclick="window._submit()">✨ 提交，看看结果</button>`;
+    }
+    html += `</div>`;
+
+    document.getElementById('surveyArea').innerHTML = html;
+
+    // 绑定点击事件
+    if (q.type === 'single') {
+      document.querySelectorAll('.option').forEach(el => {
+        el.addEventListener('click', function() {
+          document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+          this.classList.add('selected');
+          answers[q.id] = this.dataset.value;
+        });
+      });
+    }
+    if (q.type === 'multi') {
+      document.querySelectorAll('.option').forEach(el => {
+        el.addEventListener('click', function() {
+          this.classList.toggle('multi-selected');
+          const vals = [];
+          document.querySelectorAll('.option.multi-selected').forEach(o => vals.push(o.dataset.value));
+          answers[q.id] = vals;
+        });
+      });
+    }
+    if (q.type === 'text') {
+      const ta = document.getElementById('textInput');
+      ta.addEventListener('input', function() {
+        answers[q.id] = this.value;
+      });
+      // 自动聚焦
+      setTimeout(() => ta.focus(), 100);
+    }
+
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const answered = Object.keys(answers).filter(k => {
+      const v = answers[k];
+      if (v === null || v === undefined) return false;
+      if (Array.isArray(v)) return v.length > 0;
+      if (typeof v === 'string') return v.trim().length > 0;
+      return true;
+    }).length;
+    const pct = Math.round(answered / TOTAL * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressText').textContent = answered + '/' + TOTAL;
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ========== 导航 ==========
+  window._prev = function() {
+    saveCurrentAnswer();
+    if (currentIdx > 0) renderQuestion(currentIdx - 1);
+  };
+  window._next = function() {
+    if (!saveCurrentAnswer()) return;
+    if (currentIdx < TOTAL - 1) renderQuestion(currentIdx + 1);
+  };
+  window._submit = function() {
+    if (!saveCurrentAnswer()) return;
+    // 检查必答题
+    for (const q of questions) {
+      if (q.required) {
+        const v = answers[q.id];
+        if (!v || (Array.isArray(v) && v.length === 0) || (typeof v === 'string' && !v.trim())) {
+          alert('请先完成第 ' + (questions.indexOf(q)+1) + ' 题：' + q.text);
+          renderQuestion(questions.indexOf(q));
+          return;
+        }
+      }
+    }
+    showResult();
+  };
+
+  function saveCurrentAnswer() {
+    const q = questions[currentIdx];
+    if (q.type === 'text') {
+      const ta = document.getElementById('textInput');
+      if (ta) {
+        answers[q.id] = ta.value;
+      }
+    }
+    updateProgress();
+    // 检查必答
+    if (q.required) {
+      const v = answers[q.id];
+      if (!v || (Array.isArray(v) && v.length === 0) || (typeof v === 'string' && !v.trim())) {
+        // 轻提示
+        const card = document.querySelector('.question-card');
+        if (card) {
+          card.style.borderColor = '#FF6B6B';
+          card.style.animation = 'shake 0.4s ease';
+          setTimeout(() => { card.style.borderColor = '#EEE'; card.style.animation = ''; }, 500);
+        }
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // ========== 服务器保存 ==========
+  function saveToServer() {
+    fetch('/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(answers)
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok) {
+        showToast('✅ 记录已保存（第 ' + data.total + ' 份）');
+      } else {
+        showToast('⚠️ 保存失败：' + data.msg);
+      }
+    })
+    .catch(() => {
+      showToast('⚠️ 无法连接服务器，结果仅本地查看');
+    });
+  }
+
+  function showToast(msg) {
+    let toast = document.getElementById('_toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = '_toast';
+      toast.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#2D3436;color:#fff;padding:12px 28px;border-radius:30px;font-size:14px;z-index:9999;pointer-events:none;opacity:0;transition:opacity 0.3s ease;box-shadow:0 8px 30px rgba(0,0,0,0.18)';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+  }
+
+  // ========== 分析与总结 ==========
+  function showResult() {
+    updateProgress();
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('progressText').textContent = TOTAL + '/' + TOTAL;
+
+    // 保存到服务器
+    saveToServer();
+
+    // ---- 计算指标 ----
+    const scores = calcScore();
+    const summary = generateSummary(scores);
+
+    let html = '';
+    html += `<div class="result-section" style="text-align:center">`;
+    html += `<h2 style="margin-bottom:4px">🎉 你的数字生活报告</h2>`;
+    html += `<p style="color:var(--sub);font-size:14px;margin-bottom:20px">感谢你的认真作答，来看看分析结果吧</p>`;
+    // 综合评分圈
+    const sc = scores.total;
+    let scClass = 'score-good', scLabel = '数字生活家';
+    if (sc < 50) { scClass = 'score-bad'; scLabel = '重度冲浪选手'; }
+    else if (sc < 75) { scClass = 'score-mid'; scLabel = '互联网游民'; }
+    html += `<div class="score-circle ${scClass}" style="margin:0 auto 8px">${sc}</div>`;
+    html += `<p style="font-weight:700;font-size:18px;margin-bottom:4px">${scLabel}</p>`;
+    html += `<p style="color:var(--sub);font-size:13px">综合评分（满分100）</p>`;
+    html += `</div>`;
+
+    // 维度分析
+    html += buildDimensionHTML(scores);
+    // 分布图
+    html += buildChartHTML();
+    // 总结
+    html += `<div class="result-section">`;
+    html += `<h3>📝 个性化总结</h3>`;
+    html += `<div class="summary-box">${summary}</div>`;
+    html += `</div>`;
+
+    // 重新填写按钮
+    html += `<div style="text-align:center;margin-top:16px">`;
+    html += `<button class="btn btn-prev" onclick="window._restart()" style="max-width:200px">🔄 重新填写</button>`;
+    html += `</div>`;
+
+    document.getElementById('surveyArea').classList.add('hidden');
+    document.getElementById('resultArea').classList.remove('hidden');
+    document.getElementById('resultArea').innerHTML = html;
+
+    // 动画柱状图
+    setTimeout(() => {
+      document.querySelectorAll('.bar-fill').forEach(bar => {
+        const w = bar.dataset.width;
+        bar.style.width = w;
+      });
+    }, 200);
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function calcScore() {
+    let total = 0;
+    const dims = { social: 0, focus: 0, life: 0, privacy: 0, learn: 0 };
+
+    // q3: 使用时长 - 越少越好
+    const q3 = answers['q3'];
+    if (q3 === '1小时以内') { total += 10; dims.life += 10; }
+    else if (q3 === '1~3小时') { total += 8; dims.life += 8; }
+    else if (q3 === '3~6小时') { total += 5; dims.life += 5; }
+    else if (q3 === '6~10小时') { total += 3; dims.life += 3; }
+    else { total += 1; dims.life += 1; }
+
+    // q7: 互动方式
+    const q7 = answers['q7'];
+    if (q7 && q7.includes('转发')) { total += 5; dims.social += 5; }
+    else if (q7 && q7.includes('评论')) { total += 4; dims.social += 4; }
+    else if (q7 && q7.includes('点赞')) { total += 3; dims.social += 3; }
+    else if (q7 && q7.includes('自己也想发')) { total += 4; dims.social += 4; }
+    else { total += 2; dims.social += 2; }
+
+    // q8: 热搜态度
+    const q8 = answers['q8'];
+    if (q8 && q8.includes('避开')) { total += 5; dims.focus += 5; }
+    else if (q8 && q8.includes('不太关心')) { total += 4; dims.focus += 4; }
+    else if (q8 && q8.includes('偶尔')) { total += 3; dims.focus += 3; }
+    else { total += 1; dims.focus += 1; }
+
+    // q9: 推荐消费
+    const q9 = answers['q9'];
+    if (q9 && q9.includes('从不')) { total += 5; dims.life += 5; }
+    else if (q9 && q9.includes('很少')) { total += 4; dims.life += 4; }
+    else if (q9 && q9.includes('偶尔')) { total += 3; dims.life += 3; }
+    else { total += 1; dims.life += 1; }
+
+    // q10: 朋友圈焦虑
+    const q10 = answers['q10'];
+    if (q10 && q10.includes('回归现实')) { total += 5; dims.social += 5; }
+    else if (q10 && q10.includes('无所谓')) { total += 4; dims.social += 4; }
+    else if (q10 && q10.includes('点赞')) { total += 3; dims.social += 3; }
+    else { total += 1; dims.social += 1; }
+
+    // q11: 专注力
+    const q11 = answers['q11'];
+    if (q11 && q11.includes('帮助很大')) { total += 10; dims.focus += 10; }
+    else if (q11 && q11.includes('有利有弊')) { total += 7; dims.focus += 7; }
+    else if (q11 && q11.includes('明显下降')) { total += 3; dims.focus += 3; }
+    else { total += 1; dims.focus += 1; }
+
+    // q12: 睡前手机
+    const q12 = answers['q12'];
+    if (q12 && q12.includes('能放下')) { total += 10; dims.life += 10; }
+    else if (q12 && q12.includes('偶尔')) { total += 6; dims.life += 6; }
+    else if (q12 && q12.includes('经常')) { total += 3; dims.life += 3; }
+    else { total += 1; dims.life += 1; }
+
+    // q13: 隐私
+    const q13 = answers['q13'];
+    if (q13 && q13.includes('主动保护')) { total += 5; dims.privacy += 5; }
+    else if (q13 && q13.includes('懒得管')) { total += 3; dims.privacy += 3; }
+    else { total += 1; dims.privacy += 1; }
+
+    // q14: 数字戒断
+    const q14 = answers['q14'];
+    if (q14 && q14.includes('坚持下来')) { total += 10; dims.life += 10; }
+    else if (q14 && q14.includes('失败')) { total += 5; dims.life += 5; }
+    else if (q14 && q14.includes('想过')) { total += 3; dims.life += 3; }
+    else { total += 1; dims.life += 1; }
+
+    // q15: 不同观点
+    const q15 = answers['q15'];
+    if (q15 && q15.includes('理性讨论')) { total += 5; dims.social += 5; }
+    else if (q15 && q15.includes('看看就好')) { total += 4; dims.social += 4; }
+    else if (q15 && q15.includes('划走')) { total += 3; dims.social += 3; }
+    else { total += 1; dims.social += 1; }
+
+    // q16: 线上线下一致
+    const q16 = answers['q16'];
+    if (q16 && q16.includes('完全一致')) { total += 5; dims.social += 5; }
+    else if (q16 && q16.includes('大体一致')) { total += 4; dims.social += 4; }
+    else if (q16 && q16.includes('差距挺大')) { total += 2; dims.social += 2; }
+    else { total += 1; dims.social += 1; }
+
+    // q17: 断网感受
+    const q17 = answers['q17'];
+    if (q17 && q17.includes('求之不得')) { total += 5; dims.life += 5; }
+    else if (q17 && q17.includes('休息')) { total += 4; dims.life += 4; }
+    else if (q17 && q17.includes('能忍')) { total += 2; dims.life += 2; }
+    else { total += 1; dims.life += 1; }
+
+    // q18: 自评满意
+    const q18 = answers['q18'];
+    if (q18 && q18.includes('非常满意')) { total += 10; }
+    else if (q18 && q18.includes('基本满意')) { total += 7; }
+    else if (q18 && q18.includes('不太满意')) { total += 3; }
+    else { total += 1; }
+
+    // q19: 学新东西
+    const q19 = answers['q19'];
+    if (q19 && q19.includes('每天都有')) { total += 5; dims.learn += 5; }
+    else if (q19 && q19.includes('每周几次')) { total += 4; dims.learn += 4; }
+    else if (q19 && q19.includes('偶尔')) { total += 2; dims.learn += 2; }
+    else { total += 1; dims.learn += 1; }
+
+    // 归一化到 0-100
+    const maxPossible = 10+5+5+5+5+10+10+5+10+5+5+5+5+10+5;
+    let normalized = Math.round(total / maxPossible * 100);
+    normalized = Math.min(100, Math.max(0, normalized));
+
+    return {
+      total: normalized,
+      dims: {
+        social: Math.round(dims.social / 25 * 100),
+        focus: Math.round(dims.focus / 20 * 100),
+        life: Math.round(dims.life / 45 * 100),
+        privacy: Math.round(dims.privacy / 5 * 100),
+        learn: Math.round(dims.learn / 5 * 100)
+      }
+    };
+  }
+
+  function buildDimensionHTML(scores) {
+    const dims = [
+      { key:'social', label:'社交健康度', icon:'💬', color:'var(--lavender)', score: scores.dims.social },
+      { key:'focus',  label:'信息免疫力', icon:'🧠', color:'var(--sky)', score: scores.dims.focus },
+      { key:'life',   label:'数字自律力', icon:'⏰', color:'var(--mint)', score: scores.dims.life },
+      { key:'privacy',label:'隐私意识',   icon:'🔒', color:'var(--rose)', score: scores.dims.privacy },
+      { key:'learn',  label:'学习收获感', icon:'📚', color:'var(--sun)', score: scores.dims.learn }
+    ];
+
+    let h = `<div class="result-section"><h3>📊 各维度得分</h3>`;
+    dims.forEach((d, i) => {
+      const colors = ['c1','c2','c3','c4','c5','c6','c7','c8'];
+      h += `<div class="bar-item">`;
+      h += `<span style="font-size:18px">${d.icon}</span>`;
+      h += `<span class="bar-label">${d.label}</span>`;
+      h += `<div class="bar-track"><div class="bar-fill ${colors[i]}" data-width="${d.score}%" style="width:0%">${d.score}%</div></div>`;
+      h += `</div>`;
+    });
+    h += `</div>`;
+    return h;
+  }
+
+  function buildChartHTML() {
+    // 统计可视化：用一些关键题目的答案做分布展示
+    let h = `<div class="result-section"><h3>📈 你的选择速览</h3>`;
+
+    const keyQs = [
+      { id:'q3', label:'每日手机时长', icon:'📱' },
+      { id:'q6', label:'常用平台', icon:'🌐' },
+      { id:'q12', label:'睡前看手机', icon:'🌙' },
+      { id:'q18', label:'上网习惯满意度', icon:'😊' },
+    ];
+
+    keyQs.forEach(qInfo => {
+      const q = questions.find(x => x.id === qInfo.id);
+      const ans = answers[qInfo.id];
+      h += `<p style="margin:10px 0 4px;font-size:14px;color:var(--sub)">${qInfo.icon} ${qInfo.label}</p>`;
+      if (Array.isArray(ans)) {
+        h += `<p style="font-size:15px;font-weight:500">`;
+        ans.forEach(a => { h += `<span class="tag tag-info">${a}</span>`; });
+        if (ans.length === 0) h += `<span style="color:#ccc">未选择</span>`;
+        h += `</p>`;
+      } else {
+        h += `<p style="font-size:15px;font-weight:500">`;
+        if (ans) {
+          let tagClass = 'tag-info';
+          if (ans.includes('10小时') || ans.includes('醒着都在刷') || ans.includes('不刷睡不着') || ans.includes('很不满意')) tagClass = 'tag-hot';
+          else if (ans.includes('基本满意') || ans.includes('偶尔') || ans.includes('有利有弊')) tagClass = 'tag-calm';
+          h += `<span class="tag ${tagClass}">${ans}</span>`;
+        } else {
+          h += `<span style="color:#ccc">未回答</span>`;
+        }
+        h += `</p>`;
+      }
+    });
+
+    h += `</div>`;
+    return h;
+  }
+
+  function generateSummary(scores) {
+    const s = scores.total;
+    let summary = '';
+
+    // 开头
+    if (s >= 80) {
+      summary += `<p>🎯 你的数字生活状态相当不错！你就像一个<i>沉稳的冲浪者</i>——享受海浪的乐趣，但不会被浪卷走。</p>`;
+    } else if (s >= 55) {
+      summary += `<p>🌊 你的数字生活处于"中等偏上"的水平。有时候你能驾驭网络，有时候也会被它牵着走——这其实也是大多数人的常态。</p>`;
+    } else if (s >= 30) {
+      summary += `<p>⚠️ 看起来互联网在你的生活中占据了相当大的比重。或许你偶尔也会感到疲惫，但又很难放下——别担心，很多人都和你一样。</p>`;
+    } else {
+      summary += `<p>🔴 你的数字生活可能需要一些调整了。手机和App正在大量消耗你的时间和注意力，是时候给自己松松绑了。</p>`;
+    }
+
+    // 维度洞察
+    const dims = scores.dims;
+    const lowDims = [];
+    const highDims = [];
+    if (dims.life >= 70) highDims.push({ name: '数字自律力', tip: '你对手机有不错的掌控力，睡前能放下、也愿意尝试断网——这种自控力会让你在现实生活中更加从容' });
+    if (dims.life <= 30) lowDims.push({ name: '数字自律力', tip: '你的手机使用时间偏长，睡前也很难放下。试着给自己定一个小目标：比如每天睡前半小时不看屏幕，用一周时间看看变化' });
+    if (dims.focus >= 70) highDims.push({ name: '信息免疫力', tip: '你能理性看待热搜和算法推荐，不轻易被带节奏——这种独立思考的能力在信息爆炸的时代非常珍贵' });
+    if (dims.focus <= 30) lowDims.push({ name: '信息免疫力', tip: '你容易被热搜和推荐内容吸引注意力。试试关闭一些非必要的推送通知，给自己留出更多深度思考的时间' });
+    if (dims.social >= 70) highDims.push({ name: '社交健康度', tip: '你在网上的互动方式很成熟——理性讨论、真诚交流，线上线下的你比较一致，这让你不容易产生社交焦虑' });
+    if (dims.social <= 30) lowDims.push({ name: '社交健康度', tip: '你可能在社交平台上花费了不少心力，偶尔会因为别人的动态感到焦虑。其实每个人展示的都是"精选集"，不必太当真' });
+    if (dims.learn >= 70) highDims.push({ name: '学习收获感', tip: '网络对你来说是很好的学习工具，经常能学到新东西——继续保持这种"把手机当工具而非玩具"的习惯' });
+    if (dims.privacy <= 40) lowDims.push({ name: '隐私意识', tip: '你对个人隐私的关注度偏低。建议花点时间检查一下常用App的权限设置，给敏感信息加一道锁' });
+
+    if (highDims.length > 0) {
+      summary += `<p>✨ <span class="highlight2">你做得好的地方：</span></p>`;
+      highDims.forEach(d => {
+        summary += `<p>　→ <b>${d.name}</b>：${d.tip}</p>`;
+      });
+    }
+    if (lowDims.length > 0) {
+      summary += `<p>💡 <span class="highlight">可以试试看：</span></p>`;
+      lowDims.forEach(d => {
+        summary += `<p>　→ <b>${d.name}</b>：${d.tip}</p>`;
+      });
+    }
+
+    // 结尾建议
+    summary += `<p style="margin-top:14px;padding-top:14px;border-top:1px dashed #E0E0E0">`;
+    summary += `📌 <b>最后想说的是：</b>网络是工具，生活才是主场。`;
+    if (s >= 75) {
+      summary += `你已经做得很棒了——保持这份清醒和自律，继续做互联网的主人。`;
+    } else if (s >= 50) {
+      summary += `偶尔放下手机，去晒晒太阳、见见朋友、读一本纸质书——你会发现真实世界的精彩丝毫不输屏幕里的内容。`;
+    } else {
+      summary += `不妨从今天开始，一点点找回对生活的掌控权。真正的快乐，往往发生在放下手机的那一刻。`;
+    }
+    summary += `</p>`;
+
+    return summary;
+  }
+
+  window._restart = function() {
+    answers = {};
+    currentIdx = 0;
+    document.getElementById('surveyArea').classList.remove('hidden');
+    document.getElementById('resultArea').classList.add('hidden');
+    document.getElementById('resultArea').innerHTML = '';
+    renderQuestion(0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // ========== 键盘导航 ==========
+  document.addEventListener('keydown', function(e) {
+    if (document.getElementById('resultArea') && !document.getElementById('resultArea').classList.contains('hidden')) return;
+    if (e.key === 'Enter' && !e.target.closest('textarea')) {
+      e.preventDefault();
+      if (currentIdx < TOTAL - 1) window._next();
+      else window._submit();
+    }
+  });
+
+  // ========== 启动 ==========
+  renderQuestion(0);
+
+})();
+</script>
+
+<style>
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+  }
+</style>
+</body>
+</html>
